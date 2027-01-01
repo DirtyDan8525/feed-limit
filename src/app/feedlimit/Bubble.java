@@ -16,7 +16,7 @@ import android.view.WindowManager;
 /** The floating countdown. Drag it anywhere; it settles on the nearest side. Drop it on the X to remove it. */
 final class Bubble {
     private static final int BACK = 0xFF18211C, TRACK = 0xFF3A463F, INK = 0xFFFFFFFF, REMOVE = 0xFFC8402C;
-    private static final int SIZE = 66, TARGET = 64, MARGIN = 6; // dp
+    private static final int SIZE = 56, TARGET = 64, MARGIN = 6; // dp
 
     private final Context context;
     private final Budget budget;
@@ -134,7 +134,7 @@ final class Bubble {
         private float left;
         private int color;
 
-        Face(Context c) { super(c); ring = new RingPainter(density * 5, TRACK, INK); }
+        Face(Context c) { super(c); ring = new RingPainter(density * 4, TRACK, INK); }
 
         void show(Feed f, long leftMs, long limitMs) {
             String t = Budget.shortClock(leftMs);
