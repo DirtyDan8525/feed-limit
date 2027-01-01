@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="bg">#F4F5F3</color><color name="card">#FFFFFF</color><color name="ink">#17201C</color>
+    <color name="dim">#5B6761</color><color name="accent">#0B6B4F</color><color name="onaccent">#FFFFFF</color><color name="track">#E6EAE7</color><color name="reels">#C2317C</color><color name="shorts">#D13A2B</color><color name="tiktok">#0A7F86</color><color name="warn">#A3361F</color>
+    <style name="App" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:colorAccent">@color/accent</item><item name="android:windowBackground">@color/bg</item>
+        <item name="android:statusBarColor">@color/bg</item><item name="android:windowLightStatusBar">true</item>
+        <item name="android:navigationBarColor">#000000</item>
+    </style>
+</resources>
