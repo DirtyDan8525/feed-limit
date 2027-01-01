@@ -36,11 +36,14 @@ public class FeedService extends AccessibilityService {
     private final EnumSet<Feed> counting = EnumSet.noneOf(Feed.class);
     private final Screens.SharedReel sharedReel = new Screens.SharedReel();
     private Budget budget;
+    private Bubble bubble;
+    private long lastInFeed;
     private long lastCheck, lastFlush, lastClose;
     private int closeTries;
 
     @Override protected void onServiceConnected() {
         budget = App.budget(this);
+        if (bubble == null) bubble = new Bubble(this, budget);
         running = true;
         schedule(0);
     }
@@ -110,11 +113,24 @@ public class FeedService extends AccessibilityService {
         for (Feed f : Feed.values()) if (!covered.contains(f)) uncover(f);
         if (inFeed.isEmpty()) closeTries = 0;
 
+        showBubble(inFeed, appShowing, now);
         boolean stopped = !counting.isEmpty() && inFeed.isEmpty();
         counting.clear();
         counting.addAll(inFeed);
         if (stopped || now - lastFlush > 5000) { App.flush(); lastFlush = now; }
-        return appShowing;
+        return appShowing || bubble.held();
+    }
+
+    private void showBubble(EnumSet<Feed> inFeed, boolean appShowing, long now) {
+        for (Feed f : inFeed) {
+            if (!budget.showsBubble(f, App.today())) continue;
+            lastInFeed = now;
+            bubble.show(f, budget.leftMs(f), budget.limit(f) * 60000L);
+            return;
+        }
+        // Screens blink in and out while loading, so wait a moment. Never vanish from under a finger mid-drag.
+        boolean ended = !inFeed.isEmpty() || !appShowing || now - lastInFeed > 800;
+        if (ended && !bubble.held()) bubble.hide();
     }
 
     /** Leave a feed that has no time left. Tries the polite way first, then the home screen. */
@@ -268,6 +284,7 @@ public class FeedService extends AccessibilityService {
     @Override public void onConfigurationChanged(Configuration c) { // rotation or dark mode: redraw
         super.onConfigurationChanged(c);
         for (Feed f : Feed.values()) uncover(f);
+        if (bubble != null) bubble.hide();
         schedule(100);
     }
 
@@ -354,6 +371,7 @@ public class FeedService extends AccessibilityService {
         running = false;
         handler.removeCallbacksAndMessages(null);
         for (Feed f : Feed.values()) uncover(f);
+        if (bubble != null) bubble.hide();
         App.flush();
     }
 }

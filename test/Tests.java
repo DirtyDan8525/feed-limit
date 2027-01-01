@@ -60,6 +60,17 @@ public class Tests {
         b.setLimit(Feed.SHORTS, 0, 20270104); eq("zero is blocked", true, b.spent(Feed.SHORTS));
         b.setLimit(Feed.TIKTOK, Budget.NO_LIMIT, 20270104); b.addUsed(Feed.TIKTOK, 99999999L); eq("no limit never spent", false, b.spent(Feed.TIKTOK));
 
+        Budget u = fresh(); u.roll(d1);
+        eq("bubble on by default", true, u.showsBubble(Feed.REELS, d1));
+        u.hideBubble(Feed.REELS, d1); eq("dropped on X", false, u.showsBubble(Feed.REELS, d1)); eq("other apps keep theirs", true, u.showsBubble(Feed.SHORTS, d1));
+        eq("back tomorrow", true, u.showsBubble(Feed.REELS, d2));
+        u.setBubble(false); eq("switched off", false, u.showsBubble(Feed.SHORTS, d1)); u.setBubble(true); eq("off and on restores", true, u.showsBubble(Feed.REELS, d1));
+        u.setLimit(Feed.SHORTS, 0, d1); eq("none when blocked", false, u.showsBubble(Feed.SHORTS, d1));
+        u.setLimit(Feed.SHORTS, Budget.NO_LIMIT, d1); eq("none without a limit", false, u.showsBubble(Feed.SHORTS, d1));
+        u.moveBubble(false, 400); eq("side kept", false, u.bubbleRight()); eq("height kept", 400L, u.bubbleY());
+        eq("clock", "9:05", Budget.shortClock(545000)); eq("rounds up", "0:01", Budget.shortClock(1)); eq("zero", "0:00", Budget.shortClock(0));
+        eq("just under an hour", "59:59", Budget.shortClock(3599000)); eq("an hour", "60m", Budget.shortClock(3600000)); eq("180", "180m", Budget.shortClock(10800000));
+
         eq("reels tab", Screen.REELS_TAB, ig("clips_viewer_view_pager#", "clips_tab*"));
         eq("reel opened elsewhere", Screen.REEL_VIEWER, ig("clips_viewer_view_pager#"));
         eq("home feed", Screen.MAIN, ig("feed_tab*", "clips_tab"));

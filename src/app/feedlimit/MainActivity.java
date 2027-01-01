@@ -24,7 +24,7 @@ public class MainActivity extends Activity {
     private Budget budget;
     private View setup;
     private TextView status, strictNote;
-    private Switch strict;
+    private Switch strict, floating;
     private Button update;
     private TextView updateNote;
     private boolean refreshing;
@@ -58,12 +58,7 @@ public class MainActivity extends Activity {
         for (Feed f : Feed.values()) feedCard(page, f);
 
         LinearLayout c = card(page);
-        strict = new Switch(this);
-        strict.setText("Raising a limit waits until tomorrow");
-        strict.setTextSize(16);
-        strict.setTextColor(getColor(R.color.ink));
-        strict.setMinHeight(dp(48));
-        strict.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+        strict = toggle("Raising a limit waits until tomorrow", new CompoundButton.OnCheckedChangeListener() {
             @Override public void onCheckedChanged(CompoundButton v, boolean on) {
                 if (refreshing) return;
                 budget.setStrict(on, App.today()); App.flush(); refresh();
@@ -72,6 +67,17 @@ public class MainActivity extends Activity {
         c.addView(strict);
         strictNote = text("", 14, R.color.dim, false);
         c.addView(strictNote);
+
+        LinearLayout bc = card(page);
+        floating = toggle("Floating time left", new CompoundButton.OnCheckedChangeListener() {
+            @Override public void onCheckedChanged(CompoundButton v, boolean on) {
+                if (refreshing) return;
+                budget.setBubble(on); App.flush(); refresh();
+            }
+        });
+        bc.addView(floating);
+        bc.addView(text("A bubble you can drag around while you scroll. Drop it on the X to hide it for that app until tomorrow. "
+                + "To bring it back sooner, turn this off and on.", 14, R.color.dim, false));
 
         LinearLayout uc = card(page);
         LinearLayout u = line();
@@ -190,6 +196,7 @@ public class MainActivity extends Activity {
                 : !budget.strict() ? "Any change to a limit applies right away."
                 : waits ? "Lowering a limit applies right away."
                 : "Not in force today, so you can try out limits. It starts tomorrow.");
+        floating.setChecked(budget.bubbleOn());
         refreshing = false;
     }
 
@@ -232,6 +239,16 @@ public class MainActivity extends Activity {
         t.setPadding(0, dp(3), 0, dp(3));
         return t;
     }
+    private Switch toggle(String label, CompoundButton.OnCheckedChangeListener l) {
+        Switch s = new Switch(this);
+        s.setText(label);
+        s.setTextSize(16);
+        s.setTextColor(getColor(R.color.ink));
+        s.setMinHeight(dp(48));
+        s.setOnCheckedChangeListener(l);
+        return s;
+    }
+
     private void showUpdate() {
         update.setText(Updater.found != null ? "Update to " + Updater.found.version : "Check for updates");
         update.setEnabled(!Updater.busy);

@@ -56,4 +56,27 @@ final class Budget {
         store.put("strictNext", -1);
         store.put("strict", on ? 1 : 0);
     }
+
+    // ---- the floating bubble ----
+
+    synchronized boolean bubbleOn() { return store.get("bubble", 1) == 1; }
+    /** Turning it on also brings back bubbles that were dropped on the X today. */
+    synchronized void setBubble(boolean on) {
+        store.put("bubble", on ? 1 : 0);
+        for (Feed f : Feed.values()) store.put("bubbleGone." + f.key, 0);
+    }
+    synchronized void hideBubble(Feed f, long today) { store.put("bubbleGone." + f.key, today); }
+    /** Shown only while there is a limit and some time left. */
+    synchronized boolean showsBubble(Feed f, long today) {
+        return bubbleOn() && limit(f) < NO_LIMIT && leftMs(f) > 0 && store.get("bubbleGone." + f.key, 0) != today;
+    }
+    synchronized boolean bubbleRight() { return store.get("bubbleRight", 1) == 1; }
+    synchronized long bubbleY() { return store.get("bubbleY", 180); } // thousandths of the screen height
+    synchronized void moveBubble(boolean right, long y) { store.put("bubbleRight", right ? 1 : 0); store.put("bubbleY", y); }
+
+    /** 9:05, or 75m from an hour up. Rounds up, so 0:00 means finished. */
+    static String shortClock(long ms) {
+        long s = (ms + 999) / 1000;
+        return s >= 3600 ? (s + 59) / 60 + "m" : s / 60 + ":" + (s % 60 < 10 ? "0" : "") + s % 60;
+    }
 }
