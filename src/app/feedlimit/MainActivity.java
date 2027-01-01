@@ -25,6 +25,8 @@ public class MainActivity extends Activity {
     private View setup;
     private TextView status, strictNote;
     private Switch strict;
+    private Button update;
+    private TextView updateNote;
     private boolean refreshing;
 
     private static final class Row { TextView left, limit, note; RingView ring; SeekBar seek; boolean dragging; }
@@ -71,15 +73,18 @@ public class MainActivity extends Activity {
         strictNote = text("", 14, R.color.dim, false);
         c.addView(strictNote);
 
+        LinearLayout uc = card(page);
         LinearLayout u = line();
-        u.setPadding(dp(4), dp(20), dp(4), 0);
-        String version = "";
-        try { version = getPackageManager().getPackageInfo(getPackageName(), 0).versionName; }
-        catch (android.content.pm.PackageManager.NameNotFoundException ignored) { }
-        u.addView(text("Version " + version, 14, R.color.dim, false), new LinearLayout.LayoutParams(0, -2, 1));
-        // Opens the browser, so this app still needs no internet permission.
-        u.addView(button("See latest version", new Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/DirtyDan8525/feed-limit/releases"))));
-        page.addView(u);
+        u.addView(text("Version " + Updater.installed(this), 16, R.color.ink, false), new LinearLayout.LayoutParams(0, -2, 1));
+        update = button("Check for updates", new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                if (Updater.found != null) Updater.install(MainActivity.this); else Updater.check(MainActivity.this, false);
+            }
+        });
+        u.addView(update);
+        uc.addView(u);
+        updateNote = text("", 14, R.color.dim, false);
+        uc.addView(updateNote);
 
         ScrollView scroll = new ScrollView(this);
         scroll.addView(page);
@@ -190,8 +195,12 @@ public class MainActivity extends Activity {
 
     private static String clock(long ms) { long s = (ms + 999) / 1000; return String.format(java.util.Locale.US, "%d:%02d", s / 60, s % 60); }
 
-    @Override protected void onResume() { super.onResume(); handler.post(tick); }
-    @Override protected void onPause() { super.onPause(); handler.removeCallbacks(tick); }
+    @Override protected void onResume() { super.onResume(); handler.post(tick);
+        Updater.changed = new Runnable() { @Override public void run() { showUpdate(); } };
+        showUpdate();
+        Updater.check(this, true);
+    }
+    @Override protected void onPause() { super.onPause(); handler.removeCallbacks(tick); Updater.changed = null; }
 
     // ---- small view helpers ----
     private int dp(float v) { return Math.round(v * getResources().getDisplayMetrics().density); }
@@ -223,17 +232,31 @@ public class MainActivity extends Activity {
         t.setPadding(0, dp(3), 0, dp(3));
         return t;
     }
+    private void showUpdate() {
+        update.setText(Updater.found != null ? "Update to " + Updater.found.version : "Check for updates");
+        update.setEnabled(!Updater.busy);
+        update.setAlpha(Updater.busy ? 0.5f : 1);
+        update.setTextColor(getColor(Updater.found != null ? R.color.onaccent : R.color.ink));
+        update.setBackground(pressable(Updater.found != null ? R.color.accent : R.color.track, 24));
+        update.setPadding(dp(18), 0, dp(18), 0);
+        updateNote.setText(Updater.message);
+        updateNote.setVisibility(Updater.message.isEmpty() ? View.GONE : View.VISIBLE);
+    }
+
     private Button button(String s, final Intent go) {
+        return button(s, new View.OnClickListener() { @Override public void onClick(View v) {
+            try { startActivity(go); }
+            catch (android.content.ActivityNotFoundException e) { Toast.makeText(MainActivity.this, "No app can open this", Toast.LENGTH_LONG).show(); }
+        } });
+    }
+    private Button button(String s, View.OnClickListener tap) {
         Button b = new Button(this);
         b.setText(s); b.setAllCaps(false); b.setTextSize(15);
         b.setTextColor(getColor(R.color.ink));
         b.setBackground(pressable(R.color.track, 24));
         b.setStateListAnimator(null);
         b.setPadding(dp(18), 0, dp(18), 0);
-        b.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) {
-            try { startActivity(go); }
-            catch (android.content.ActivityNotFoundException e) { Toast.makeText(MainActivity.this, "No app can open this", Toast.LENGTH_LONG).show(); }
-        } });
+        b.setOnClickListener(tap);
         return b;
     }
 }

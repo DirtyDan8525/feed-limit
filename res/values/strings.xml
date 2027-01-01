@@ -1,4 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="service_description">Times Instagram Reels, YouTube Shorts and TikTok, and closes each one when its daily minutes run out. It reads the screen only inside those apps, and takes pictures of the app window to match the color behind a hidden button. Nothing is saved or sent: this app has no internet permission.</string>
+    <string name="service_description">Times Instagram Reels, YouTube Shorts and TikTok, and closes each one when its daily minutes run out. It reads the screen only inside those apps, and takes pictures of the app window to match the color behind a hidden button. None of that is saved or sent. The app uses the internet only to check GitHub for updates when you open it.</string>
 </resources>

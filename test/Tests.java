@@ -26,7 +26,23 @@ public class Tests {
     static Screen ig(String... ids) { return Screens.classify(Feed.REELS, ui(ids)); }
     static Screen yt(String... ids) { return Screens.classify(Feed.SHORTS, ui(ids)); }
 
-    public static void main(String[] a) {
+    static String release(String tag, String name, String url, String digest) {
+        return "{\"tag_name\":\"" + tag + "\",\"assets\":[{\"name\":\"notes.txt\",\"browser_download_url\":\"https://x/notes.txt\"},{\"name\":\"" + name
+                + "\",\"browser_download_url\":\"" + url + "\",\"digest\":" + digest + "}]}";
+    }
+    static String refused(String json) { try { Release.parse(json); return "accepted"; } catch (Exception e) { return "refused"; } }
+
+    public static void main(String[] a) throws Exception {
+        String good = "https://github.com/DirtyDan8525/feed-limit/releases/download/v1.3/FeedLimit.apk";
+        Release rel = Release.parse(release("v1.3", "FeedLimit.apk", good, "\"sha256:abc\""));
+        eq("version", "1.3", rel.version); eq("url", good, rel.url); eq("checksum", "abc", rel.sha256);
+        eq("other site", "refused", refused(release("v1.3", "FeedLimit.apk", "https://evil.example/FeedLimit.apk", "\"sha256:abc\"")));
+        eq("no checksum", "refused", refused(release("v1.3", "FeedLimit.apk", good, "null")));
+        eq("no apk", "refused", refused(release("v1.3", "source.zip", good, "\"sha256:abc\"")));
+        eq("1.3 > 1.2", true, Release.newer("1.3", "1.2")); eq("1.10 > 1.9", true, Release.newer("1.10", "1.9"));
+        eq("same", false, Release.newer("1.2", "1.2")); eq("1.2.0 = 1.2", false, Release.newer("1.2.0", "1.2"));
+        eq("older", false, Release.newer("1.1", "1.2")); eq("2 > 1.9", true, Release.newer("2", "1.9")); eq("junk tag", false, Release.newer("beta", "1.2"));
+
         long d1 = 20270101, d2 = 20270102, d3 = 20270103;
         Budget b = fresh(); b.roll(d1);
         eq("default", 15, b.limit(Feed.REELS));

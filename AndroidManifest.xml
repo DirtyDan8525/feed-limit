@@ -1,9 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="app.feedlimit" android:versionCode="2" android:versionName="1.1">
-    <!-- No permissions on purpose: in particular, no INTERNET. -->
+    package="app.feedlimit" android:versionCode="3" android:versionName="1.2">
+    <!-- Both are only for updates, see Release.java and Updater.java. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <application android:label="Feed Limit" android:icon="@mipmap/ic_launcher"
-        android:allowBackup="false" android:theme="@style/App">
+        android:allowBackup="false" android:usesCleartextTraffic="false" android:theme="@style/App">
         <activity android:name=".MainActivity" android:exported="true" android:launchMode="singleTask">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -15,5 +17,6 @@
             <intent-filter><action android:name="android.accessibilityservice.AccessibilityService" /></intent-filter>
             <meta-data android:name="android.accessibilityservice" android:resource="@xml/feed_service" />
         </service>
+        <receiver android:name=".InstallReceiver" android:exported="false" />
     </application>
 </manifest>
