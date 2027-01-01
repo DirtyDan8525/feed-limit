@@ -3,6 +3,8 @@
 Daily minutes for Instagram Reels, YouTube Shorts and TikTok. When a feed's time is used up,
 its button is covered and the feed closes. Everything else in Instagram and YouTube keeps working.
 
+**[Download the latest APK](download/FeedLimit.apk)** (version 1.1)
+
 ## Design
 - Why: keep using Instagram and YouTube without getting pulled into the endless feeds.
 - Each feed has its own limit: 0 to 180 minutes, or no limit. Set in the app. Resets at midnight.
